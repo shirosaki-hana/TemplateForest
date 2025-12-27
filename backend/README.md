@@ -1,8 +1,4 @@
-# VideoForest Backend API Documentation
-
-## Overview
-
-The VideoForest backend is built with Fastify and provides a REST API for video library management and HLS streaming with JIT transcoding.
+# Backend API Documentation
 
 Base URL: `/api`
 
@@ -87,218 +83,6 @@ Invalidate session and clear cookie.
 }
 ```
 
-### Media Management Routes (`/api/media`)
-
-All endpoints require authentication.
-
-#### GET /api/media/refresh
-
-Scan media directory and refresh library database.
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "count": number,
-  "media": [
-    {
-      "id": string,
-      "name": string,
-      "filePath": string,
-      "folderId": string | null,
-      "duration": number | null,
-      "width": number | null,
-      "height": number | null,
-      "codec": string | null,
-      "bitrate": number | null,
-      "fps": number | null,
-      "audioCodec": string | null,
-      "fileSize": number | null,
-      "createdAt": string,
-      "updatedAt": string
-    }
-  ]
-}
-```
-
-#### GET /api/media/list
-
-Get all media items from the database.
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "count": number,
-  "media": [
-    {
-      "id": string,
-      "name": string,
-      "filePath": string,
-      "folderId": string | null,
-      "duration": number | null,
-      "width": number | null,
-      "height": number | null,
-      "codec": string | null,
-      "bitrate": number | null,
-      "fps": number | null,
-      "audioCodec": string | null,
-      "fileSize": number | null,
-      "createdAt": string,
-      "updatedAt": string
-    }
-  ]
-}
-```
-
-#### GET /api/media/tree
-
-Get media library as hierarchical tree structure.
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "tree": [
-    {
-      "id": string,
-      "name": string,
-      "type": "folder" | "file",
-      "path": string,
-      "folderId": string | null,
-      "children"?: [...],
-      // File-only metadata (when type is "file"):
-      "duration"?: number | null,
-      "width"?: number | null,
-      "height"?: number | null,
-      "codec"?: string | null,
-      "bitrate"?: number | null,
-      "fps"?: number | null,
-      "audioCodec"?: string | null,
-      "fileSize"?: number | null
-    }
-  ]
-}
-```
-
-#### GET /api/media/scan
-
-Scan media library with real-time progress updates via Server-Sent Events.
-
-**Response:** Event stream with the following event types:
-
-Start event:
-
-```json
-{
-  "type": "start",
-  "message": string
-}
-```
-
-Progress event:
-
-```json
-{
-  "type": "progress",
-  "current": number,
-  "total": number,
-  "fileName": string
-}
-```
-
-Complete event:
-
-```json
-{
-  "type": "complete",
-  "total": number,
-  "success": number,
-  "failed": number
-}
-```
-
-Error event:
-
-```json
-{
-  "type": "error",
-  "message": string
-}
-```
-
-### Streaming Routes (`/api/stream`)
-
-All endpoints require authentication.
-
-#### GET /api/stream/hls/:mediaId/master.m3u8
-
-Get HLS master playlist for adaptive bitrate streaming.
-
-**Parameters:**
-
-- `mediaId` (path): Media item ID
-
-**Response:** HLS master playlist (application/vnd.apple.mpegurl)
-
-Automatically initializes transcoding cache and generates quality playlists.
-
-#### GET /api/stream/hls/:mediaId/:quality/playlist.m3u8
-
-Get HLS variant playlist for specific quality.
-
-**Parameters:**
-
-- `mediaId` (path): Media item ID
-- `quality` (path): Quality level (e.g., "360p", "720p", "1080p")
-
-**Response:** HLS variant playlist (application/vnd.apple.mpegurl)
-
-#### GET /api/stream/hls/:mediaId/:quality/:segmentName
-
-Get HLS video segment with JIT transcoding.
-
-**Parameters:**
-
-- `mediaId` (path): Media item ID
-- `quality` (path): Quality level
-- `segmentName` (path): Segment filename (format: `segment_XXX.ts`)
-
-**Response:** MPEG-TS video segment (video/mp2t)
-
-Segments are transcoded on-demand and cached permanently. Cached segments are served immediately.
-
-#### GET /api/stream/media/:mediaId
-
-Get media metadata for playback.
-
-**Parameters:**
-
-- `mediaId` (path): Media item ID
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "media": {
-    "id": string,
-    "name": string,
-    "duration": number | null,
-    "width": number | null,
-    "height": number | null,
-    "codec": string | null,
-    "bitrate": number | null,
-    "fps": number | null,
-    "audioCodec": string | null,
-    "fileSize": number | null
-  }
-}
-```
-
 ### Logs Management Routes (`/api/logs`)
 
 All endpoints require authentication.
@@ -311,9 +95,9 @@ Get paginated log entries with optional filtering.
 
 | Parameter    | Type              | Description                                    |
 | ------------ | ----------------- | ---------------------------------------------- |
-| `level`      | string (optional) | Filter by single level: ERROR, WARN, INFO, DEBUG |
-| `levels`     | string[] (optional) | Filter by multiple levels                     |
-| `category`   | string (optional) | Filter by single category: api, streaming, media, auth, system, database, server |
+| `level`      | string (optional) | Filter by single level                         |
+| `levels`     | string[] (optional) | Filter by multiple levels                    |
+| `category`   | string (optional) | Filter by single category                      |
 | `categories` | string[] (optional) | Filter by multiple categories                |
 | `search`     | string (optional) | Search in message text                         |
 | `startDate`  | string (optional) | Filter logs after this date (ISO 8601)         |
@@ -331,7 +115,7 @@ Get paginated log entries with optional filtering.
     {
       "id": number,
       "level": "ERROR" | "WARN" | "INFO" | "DEBUG",
-      "category": "api" | "streaming" | "media" | "auth" | "system" | "database" | "server",
+      "category": "api" | "auth" | "system" | "database" | "server",
       "message": string,
       "meta": string | null,
       "createdAt": string
@@ -365,8 +149,6 @@ Get log statistics overview.
     },
     "byCategory": {
       "api": number,
-      "streaming": number,
-      "media": number,
       "auth": number,
       "system": number,
       "database": number,

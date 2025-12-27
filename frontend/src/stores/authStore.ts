@@ -20,7 +20,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   // 초기 상태
   isSetup: false,
   isAuthenticated: false,
-  isLoading: false,
+  isLoading: true, // 초기값을 true로 설정하여 인증 상태 확인 전까지 로딩 표시
 
   // 인증 상태 확인
   checkStatus: async () => {
